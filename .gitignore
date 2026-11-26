@@ -1,0 +1,21 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Dependencias y artefactos
+node_modules/
+dist/
+build/
+.next/
+coverage/
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Claude local
+.claude/settings.local.json

@@ -1,0 +1,12 @@
+// Objects: patrones de layout sin decoración. Prefijo o-.
+@use '../02-tools/mixins';
+
+.o-container {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--space-md);
+
+  @include mixins.from-md {
+    padding-inline: var(--space-lg);
+  }
+}

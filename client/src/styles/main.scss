@@ -1,0 +1,8 @@
+// ITCSS: de lo más genérico a lo más específico. No alterar el orden.
+@use '01-settings/tokens';
+@use '02-tools/mixins';
+@use '03-generic/reset';
+@use '04-elements/base';
+@use '05-objects/container';
+@use '06-components/app';
+@use '07-utilities/visually-hidden';

@@ -1,0 +1,8 @@
+// Tools: mixins y funciones. Sin CSS de salida.
+@use '../01-settings/tokens';
+
+@mixin from-md {
+  @media (min-width: tokens.$breakpoint-md) {
+    @content;
+  }
+}

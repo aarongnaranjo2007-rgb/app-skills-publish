@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest'
+import { loadEnv } from '../src/env.ts'
+
+const valid = { MONGODB_URI: 'mongodb://localhost:27017/test', JWT_SECRET: 'x'.repeat(32) }
+
+describe('loadEnv', () => {
+  it('acepta una configuración válida y aplica valores por defecto', () => {
+    expect(loadEnv(valid)).toMatchObject({ PORT: 3000, NODE_ENV: 'development' })
+  })
+
+  it('rechaza un JWT_SECRET corto', () => {
+    expect(() => loadEnv({ ...valid, JWT_SECRET: 'corto' })).toThrow()
+  })
+
+  it('rechaza si falta MONGODB_URI', () => {
+    expect(() => loadEnv({ JWT_SECRET: valid.JWT_SECRET })).toThrow()
+  })
+})

@@ -1,0 +1,15 @@
+import { z } from 'zod'
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(3000),
+  MONGODB_URI: z.string().startsWith('mongodb'),
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres'),
+})
+
+export type Env = z.infer<typeof envSchema>
+
+// Falla al arrancar si falta o es inválida alguna variable: mejor que fallar en mitad de una petición.
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  return envSchema.parse(source)
+}

@@ -1,0 +1,10 @@
+// Generic: reset y box-sizing.
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}

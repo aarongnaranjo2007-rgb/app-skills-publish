@@ -1,0 +1,13 @@
+// Components: UI concreta con BEM (bloque__elemento--modificador). Prefijo c-.
+.c-app {
+  padding-block: var(--space-lg);
+
+  &__title {
+    font-size: 2rem;
+  }
+
+  &__subtitle {
+    margin-top: var(--space-sm);
+    opacity: 0.8;
+  }
+}
