@@ -2,7 +2,7 @@
 
 Plataforma web comunitaria para crear, editar, publicar, filtrar y descargar *Skills* para agentes de IA. Proyecto de 2º DAW.
 
-Stack, reglas y convenciones: [CLAUDE.md](CLAUDE.md).
+Stack, reglas y convenciones: [CLAUDE.md](CLAUDE.md) · Documentación: https://aarongnaranjo2007-rgb.github.io/app-skills-publish/
 
 ## Arranque local
 ```bash
