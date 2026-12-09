@@ -12,6 +12,12 @@ const userSchema = new Schema(
 export type UserDoc = InferSchemaType<typeof userSchema> & { _id: unknown }
 export const User = model('User', userSchema)
 
-export function toPublicUser(user: { _id: unknown; username: string; email: string }) {
+export interface PublicUser {
+  id: string
+  username: string
+  email: string
+}
+
+export function toPublicUser(user: { _id: unknown; username: string; email: string }): PublicUser {
   return { id: String(user._id), username: user.username, email: user.email }
 }
