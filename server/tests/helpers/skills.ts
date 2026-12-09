@@ -14,3 +14,11 @@ export async function createSkill(app: ReturnType<typeof testApp>, cookie: strin
   if (res.status !== 201) throw new Error(`createSkill: ${res.status} ${JSON.stringify(res.body)}`)
   return res.body
 }
+
+/** Crea y publica una Skill. */
+export async function publishSkill(app: ReturnType<typeof testApp>, cookie: string, override: object = {}) {
+  const skill = await createSkill(app, cookie, override)
+  const res = await request(app).post(`/api/skills/${skill.slug}/publish`).set('Cookie', cookie)
+  if (res.status !== 200) throw new Error(`publishSkill: ${res.status} ${JSON.stringify(res.body)}`)
+  return res.body
+}
