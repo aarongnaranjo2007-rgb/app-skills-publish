@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser'
 import helmet from 'helmet'
 import { authRouter } from './auth/auth.routes.ts'
 import { errorHandler, requireJson } from './http/errors.ts'
+import { skillsRouter } from './skills/skills.routes.ts'
 
 export interface AppConfig {
   /** Secreto para firmar los JWT de sesión. */
@@ -29,6 +30,7 @@ export function createApp({ jwtSecret, secureCookies, clientDir }: AppConfig) {
     res.json({ status: 'ok' })
   })
   app.use('/api/auth', authRouter({ jwtSecret, secureCookies }))
+  app.use('/api/skills', skillsRouter(jwtSecret))
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' })
