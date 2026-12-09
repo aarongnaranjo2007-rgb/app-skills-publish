@@ -29,6 +29,7 @@ Base: `/api`. Todas las respuestas son JSON salvo la descarga (`text/markdown`).
 | POST | `/api/auth/login` | — | `{ email, password }` → 200 con el usuario + cookie. 401 genérico; 429 tras 10 fallos en 15 min por IP | ✅ |
 | POST | `/api/auth/logout` | — | Borra la cookie → 204 | ✅ |
 | GET | `/api/auth/me` | ✔ | Usuario de la sesión → 200; 401 sin sesión válida | ✅ |
+| POST | `/api/skills` | ✔ | Crea un borrador `{ title, description, content, tags? }` → 201 con la Skill | ✅ |
 
 ## Sesión
 - Cookie `session` con un JWT HS256 (7 días): `HttpOnly`, `SameSite=Lax` y `Secure` en producción. No se expone a JavaScript.
@@ -42,3 +43,22 @@ Base: `/api`. Todas las respuestas son JSON salvo la descarga (`text/markdown`).
 | `password` | mín. 8 caracteres, máx. 72 bytes (límite de bcrypt) |
 
 Los campos desconocidos se rechazan (400).
+
+## Skill
+```json
+{
+  "id": "…", "slug": "revisor-de-prs", "title": "Revisor de PRs",
+  "description": "…", "content": "# Markdown…", "tags": ["code-review"],
+  "status": "draft", "downloads": 0,
+  "author": { "id": "…", "username": "ada" },
+  "publishedAt": null, "createdAt": "…", "updatedAt": "…"
+}
+```
+| Campo | Regla |
+|-------|-------|
+| `title` | 3-80 caracteres; de él se deriva el `slug` (único: `mi-skill`, `mi-skill-2`…) |
+| `description` | 10-280 caracteres |
+| `content` | Markdown, máx. 50 000 caracteres (se sanitiza al renderizar, no al guardar) |
+| `tags` | 0-10 etiquetas de 2-30 caracteres `[a-z0-9-]`, en minúsculas y sin duplicados |
+
+`slug`, `author`, `status`, `downloads` y `publishedAt` los fija el servidor (enviarlos → 400).
