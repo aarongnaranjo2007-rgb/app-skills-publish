@@ -1,0 +1,60 @@
+@use '../02-tools/mixins';
+
+.c-my-skills {
+  display: grid;
+  gap: var(--space-lg);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__list {
+    display: grid;
+    gap: var(--space-sm);
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: grid;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+
+    @include mixins.from-md {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+
+  &__info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-sm);
+    align-items: center;
+  }
+
+  &__title {
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  &__meta {
+    width: 100%;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+}
