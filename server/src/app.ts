@@ -1,8 +1,10 @@
 import { resolve } from 'node:path'
 import express from 'express'
 import cookieParser from 'cookie-parser'
+import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
 import { authRouter } from './auth/auth.routes.ts'
+import { rejectCrossSite } from './http/csrf.ts'
 import { errorHandler, requireJson } from './http/errors.ts'
 import { skillsRouter } from './skills/skills.routes.ts'
 
@@ -13,16 +15,28 @@ export interface AppConfig {
   secureCookies: boolean
   /** Carpeta con el build del cliente (client/dist). Si se indica, la API también sirve la web (Docker). */
   clientDir?: string
+  /** Peticiones a /api permitidas por IP cada 15 minutos (por defecto 1000). */
+  apiRateLimit?: number
 }
 
 // No lee env ni conecta a la BD: recibe su configuración para poder testearse.
-export function createApp({ jwtSecret, secureCookies, clientDir }: AppConfig) {
+export function createApp({ jwtSecret, secureCookies, clientDir, apiRateLimit = 1000 }: AppConfig) {
   const app = express()
 
   app.disable('x-powered-by')
   app.set('trust proxy', 1) // detrás del proxy de Vercel / Docker: IP real para el rate limit
   app.use(helmet())
-  app.use('/api', requireJson)
+  app.use(
+    '/api',
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: apiRateLimit,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      message: { error: 'Demasiadas peticiones. Prueba de nuevo en unos minutos.' },
+    }),
+  )
+  app.use('/api', rejectCrossSite, requireJson)
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
 
