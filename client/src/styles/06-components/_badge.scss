@@ -1,0 +1,17 @@
+.c-badge {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+
+  &--draft {
+    color: var(--color-bg);
+    background: var(--color-warning);
+  }
+
+  &--published {
+    color: var(--color-bg);
+    background: var(--color-success);
+  }
+}
