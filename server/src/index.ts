@@ -4,6 +4,10 @@ import { loadEnv } from './env.ts'
 
 const env = loadEnv()
 await connectDb(env.MONGODB_URI)
-createApp({ clientDir: env.CLIENT_DIST }).listen(env.PORT, () => {
+createApp({
+  jwtSecret: env.JWT_SECRET,
+  secureCookies: env.NODE_ENV === 'production' && env.COOKIE_SECURE,
+  clientDir: env.CLIENT_DIST,
+}).listen(env.PORT, () => {
   console.log(`API en http://localhost:${env.PORT}`)
 })

@@ -17,6 +17,11 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...valid, CLIENT_DIST: '/app/client/dist' }).CLIENT_DIST).toBe('/app/client/dist')
   })
 
+  it('COOKIE_SECURE es true por defecto y acepta "false"', () => {
+    expect(loadEnv(valid).COOKIE_SECURE).toBe(true)
+    expect(loadEnv({ ...valid, COOKIE_SECURE: 'false' }).COOKIE_SECURE).toBe(false)
+  })
+
   it('rechaza si falta MONGODB_URI', () => {
     expect(() => loadEnv({ JWT_SECRET: valid.JWT_SECRET })).toThrow()
   })

@@ -7,6 +7,8 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres'),
   // Ruta al build del cliente: si está, la API sirve también la web (imagen Docker).
   CLIENT_DIST: z.string().min(1).optional(),
+  // En producción las cookies son Secure (solo HTTPS). Poner a false solo para servir por HTTP fuera de localhost.
+  COOKIE_SECURE: z.stringbool().default(true),
 })
 
 export type Env = z.infer<typeof envSchema>

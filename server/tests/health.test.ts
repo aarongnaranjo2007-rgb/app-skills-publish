@@ -1,6 +1,8 @@
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
-import app from '../src/app.ts'
+import { testApp } from './helpers/app.ts'
+
+const app = testApp()
 
 describe('app', () => {
   it('GET /api/health responde ok', async () => {
