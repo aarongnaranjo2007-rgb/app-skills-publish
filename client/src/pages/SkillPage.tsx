@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ApiError, apiFetch } from '../api/client.ts'
 import type { Skill } from '../api/types.ts'
 import { useAuth } from '../auth/auth-context.ts'
@@ -14,6 +14,7 @@ export default function SkillPage() {
   const { slug = '' } = useParams()
   const { user } = useAuth()
   const navigate = useNavigate()
+  const notice = (useLocation().state as { notice?: string } | null)?.notice
   const [reloadKey, setReloadKey] = useState(0)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string>()
@@ -67,6 +68,11 @@ export default function SkillPage() {
 
   return (
     <article className="c-skill">
+      {notice && (
+        <p className="c-notice" role="status">
+          {notice}
+        </p>
+      )}
       <header className="c-skill__header">
         <div className="c-skill__heading">
           <h1 className="c-page__title">{skill.title}</h1>
