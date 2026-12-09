@@ -11,7 +11,7 @@ export function summary(over: Partial<SkillSummary> = {}): SkillSummary {
     tags: ['git'],
     status: 'published',
     downloads: 0,
-    author: { id: 'u1', username: 'ada' },
+    author: { id: 'u-ada', username: 'ada' },
     publishedAt: '2026-12-01T10:00:00.000Z',
     createdAt: '2026-12-01T09:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
