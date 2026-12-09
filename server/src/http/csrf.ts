@@ -22,7 +22,9 @@ export const csrfProtection: RequestHandler = (req, _res, next) => {
     } catch {
       return next(new HttpError(403, 'Origin no válido'))
     }
-    if (host !== req.get('host')) return next(new HttpError(403, 'Petición de otro origen'))
+    // req.host respeta X-Forwarded-Host (trust proxy): el host que ve el navegador, no el del proxy.
+    // Un formulario o fetch de otra web no puede fijar esa cabecera sin preflight CORS, que no concedemos.
+    if (host !== req.host) return next(new HttpError(403, 'Petición de otro origen'))
   } else if (origin === 'null') {
     return next(new HttpError(403, 'Petición de otro origen'))
   }
