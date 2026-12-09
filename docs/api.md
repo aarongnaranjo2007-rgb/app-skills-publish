@@ -37,6 +37,7 @@ Base: `/api`. Todas las respuestas son JSON salvo la descarga (`text/markdown`).
 | GET | `/api/skills/:slug/download` | — | Descarga `<slug>.md` (`text/markdown`, adjunto) con frontmatter `name/description/tags/author`; incrementa `downloads`. Solo publicadas | ✅ |
 | POST | `/api/skills/:slug/publish` | autor | Publica (idempotente, fija `publishedAt`). Contenido de menos de 20 caracteres → 422 | ✅ |
 | POST | `/api/skills/:slug/unpublish` | autor | Vuelve a borrador | ✅ |
+| GET | `/api/users/me/skills` | ✔ | Mis Skills (borradores y publicadas) por `updatedAt` desc., `?page=&limit=` | ✅ |
 
 ## Sesión
 - Cookie `session` con un JWT HS256 (7 días): `HttpOnly`, `SameSite=Lax` y `Secure` en producción. No se expone a JavaScript.

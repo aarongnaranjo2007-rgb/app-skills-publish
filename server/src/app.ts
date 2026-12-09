@@ -7,6 +7,7 @@ import { authRouter } from './auth/auth.routes.ts'
 import { csrfProtection } from './http/csrf.ts'
 import { errorHandler, requireJson } from './http/errors.ts'
 import { skillsRouter } from './skills/skills.routes.ts'
+import { usersRouter } from './users/users.routes.ts'
 
 export interface AppConfig {
   /** Secreto para firmar los JWT de sesión. */
@@ -45,6 +46,7 @@ export function createApp({ jwtSecret, secureCookies, clientDir, apiRateLimit = 
   })
   app.use('/api/auth', authRouter({ jwtSecret, secureCookies }))
   app.use('/api/skills', skillsRouter(jwtSecret))
+  app.use('/api/users', usersRouter(jwtSecret))
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' })
