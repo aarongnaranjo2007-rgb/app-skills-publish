@@ -27,5 +27,5 @@ export function mockApi(routes: Record<string, Handler>) {
 
 export const anonymous = { 'GET /api/auth/me': { status: 401, body: { error: 'Necesitas iniciar sesión' } } }
 export const loggedAs = (username = 'ada') => ({
-  'GET /api/auth/me': { body: { id: 'u1', username, email: `${username}@example.com` } },
+  'GET /api/auth/me': { body: { id: `u-${username}`, username, email: `${username}@example.com` } },
 })
