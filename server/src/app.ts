@@ -4,7 +4,7 @@ import cookieParser from 'cookie-parser'
 import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
 import { authRouter } from './auth/auth.routes.ts'
-import { rejectCrossSite } from './http/csrf.ts'
+import { csrfProtection } from './http/csrf.ts'
 import { errorHandler, requireJson } from './http/errors.ts'
 import { skillsRouter } from './skills/skills.routes.ts'
 
@@ -36,7 +36,7 @@ export function createApp({ jwtSecret, secureCookies, clientDir, apiRateLimit = 
       message: { error: 'Demasiadas peticiones. Prueba de nuevo en unos minutos.' },
     }),
   )
-  app.use('/api', rejectCrossSite, requireJson)
+  app.use('/api', csrfProtection, requireJson)
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
 

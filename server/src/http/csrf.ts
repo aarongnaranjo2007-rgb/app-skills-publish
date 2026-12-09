@@ -8,7 +8,7 @@ const SAFE = new Set(['GET', 'HEAD', 'OPTIONS'])
  * SameSite=Lax y el 415 de requireJson. Sin estas cabeceras (curl, servidor a servidor) no hay
  * cookie de un navegador que robar, así que se deja pasar.
  */
-export const rejectCrossSite: RequestHandler = (req, _res, next) => {
+export const csrfProtection: RequestHandler = (req, _res, next) => {
   if (SAFE.has(req.method)) return next()
 
   if (req.get('sec-fetch-site') === 'cross-site') {

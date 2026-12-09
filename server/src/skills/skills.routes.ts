@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { optionalAuth, requireAuth } from '../auth/middleware.ts'
 import { HttpError } from '../http/errors.ts'
 import { Skill, toSkillDto } from './skill.model.ts'
-import { skillInputSchema, slugParamSchema } from './skill.schemas.ts'
+import { skillInputSchema, skillUpdateSchema, slugParamSchema } from './skill.schemas.ts'
 import { slugify } from './slugify.ts'
 
 /** Devuelve `base`, o `base-2`, `base-3`… si ya existe. */
@@ -23,6 +23,18 @@ export async function findVisibleSkill(params: unknown, userId?: string) {
   )
   const isAuthor = skill !== null && userId !== undefined && String(skill.author._id) === userId
   if (!skill || (skill.status !== 'published' && !isAuthor)) throw new HttpError(404, 'Skill no encontrada')
+  return skill
+}
+
+/** Skill que el usuario puede modificar. Publicada de otro → 403; borrador de otro → 404 (como en el detalle). */
+export async function loadOwnedSkill(params: unknown, userId: string) {
+  const { slug } = slugParamSchema.parse(params)
+  const skill = await Skill.findOne({ slug: { $eq: slug } })
+  if (!skill) throw new HttpError(404, 'Skill no encontrada')
+  if (String(skill.author) !== userId) {
+    if (skill.status !== 'published') throw new HttpError(404, 'Skill no encontrada')
+    throw new HttpError(403, 'Solo el autor puede modificar esta Skill')
+  }
   return skill
 }
 
@@ -47,6 +59,20 @@ export function skillsRouter(jwtSecret: string) {
 
   router.get('/:slug', optionalAuth(jwtSecret), async (req, res) => {
     res.json(toSkillDto(await findVisibleSkill(req.params, req.user?.id)))
+  })
+
+  router.patch('/:slug', requireAuth(jwtSecret), async (req, res) => {
+    const skill = await loadOwnedSkill(req.params, req.user!.id)
+    skill.set(skillUpdateSchema.parse(req.body))
+    await skill.save()
+    await skill.populate('author', 'username')
+    res.json(toSkillDto(skill))
+  })
+
+  router.delete('/:slug', requireAuth(jwtSecret), async (req, res) => {
+    const skill = await loadOwnedSkill(req.params, req.user!.id)
+    await skill.deleteOne()
+    res.status(204).end()
   })
 
   return router
