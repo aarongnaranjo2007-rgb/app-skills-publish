@@ -1,8 +1,9 @@
 import { Router } from 'express'
 import { optionalAuth, requireAuth } from '../auth/middleware.ts'
 import { HttpError } from '../http/errors.ts'
+import { User } from '../users/user.model.ts'
 import { Skill, toSkillDto } from './skill.model.ts'
-import { MIN_PUBLISH_CONTENT, skillInputSchema, skillUpdateSchema, slugParamSchema } from './skill.schemas.ts'
+import { listQuerySchema, MIN_PUBLISH_CONTENT, skillInputSchema, skillUpdateSchema, slugParamSchema } from './skill.schemas.ts'
 import { slugify } from './slugify.ts'
 
 /** Devuelve `base`, o `base-2`, `base-3`… si ya existe. */
@@ -38,8 +39,50 @@ export async function loadOwnedSkill(params: unknown, userId: string) {
   return skill
 }
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const SORTS = {
+  recent: { publishedAt: -1, _id: -1 },
+  downloads: { downloads: -1, publishedAt: -1, _id: -1 },
+} as const
+
 export function skillsRouter(jwtSecret: string) {
   const router = Router()
+
+  router.get('/', async (req, res) => {
+    const { q, tag, author, sort, page, limit } = listQuerySchema.parse(req.query)
+    const empty = { items: [], page, limit, total: 0, totalPages: 0 }
+
+    const filter: Record<string, unknown> = { status: 'published' }
+    if (tag) filter.tags = { $eq: tag }
+    if (author) {
+      const user = await User.findOne({ username: { $eq: author } }, { _id: 1 }).lean()
+      if (!user) return res.json(empty)
+      filter.author = user._id
+    }
+    if (q) {
+      // Texto literal: se escapa para que el usuario no pueda inyectar una regex (ni una lenta).
+      const re = new RegExp(escapeRegExp(q), 'i')
+      filter.$or = [{ title: re }, { description: re }, { tags: re }]
+    }
+
+    const [items, total] = await Promise.all([
+      Skill.find(filter, { content: 0 })
+        .sort(SORTS[sort])
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .populate<{ author: { _id: unknown; username: string } }>('author', 'username')
+        .lean(),
+      Skill.countDocuments(filter),
+    ])
+    res.json({
+      items: items.map((s) => toSkillDto(s, { withContent: false })),
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    })
+  })
 
   router.post('/', requireAuth(jwtSecret), async (req, res) => {
     const input = skillInputSchema.parse(req.body)
