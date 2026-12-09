@@ -29,11 +29,12 @@ Base: `/api`. Todas las respuestas son JSON salvo la descarga (`text/markdown`).
 | POST | `/api/auth/login` | — | `{ email, password }` → 200 con el usuario + cookie. 401 genérico; 429 tras 10 fallos en 15 min por IP | ✅ |
 | POST | `/api/auth/logout` | — | Borra la cookie → 204 | ✅ |
 | GET | `/api/auth/me` | ✔ | Usuario de la sesión → 200; 401 sin sesión válida | ✅ |
-| GET | `/api/skills` | — | Listado de publicadas: `?q=| POST | `/api/skills` | ✔ | Crea un borrador `{ title, description, content, tags? }` → 201 con la Skill | ✅ |tag=| POST | `/api/skills` | ✔ | Crea un borrador `{ title, description, content, tags? }` → 201 con la Skill | ✅ |author=| POST | `/api/skills` | ✔ | Crea un borrador `{ title, description, content, tags? }` → 201 con la Skill | ✅ |sort=recent|downloads&page=&limit=` → `{ items, page, limit, total, totalPages }` (items sin `content`; `limit` ≤ 50, 12 por defecto) | ✅ |
+| GET | `/api/skills` | — | Listado de publicadas: `?q=&tag=&author=&sort=recent\|downloads&page=&limit=` → `{ items, page, limit, total, totalPages }` (items sin `content`; `limit` ≤ 50, 12 por defecto) | ✅ |
 | POST | `/api/skills` | ✔ | Crea un borrador `{ title, description, content, tags? }` → 201 con la Skill | ✅ |
 | GET | `/api/skills/:slug` | opcional | Detalle con `content`. Los borradores solo los ve su autor (resto → 404) | ✅ |
 | PATCH | `/api/skills/:slug` | autor | Actualización parcial (al menos un campo). El slug no cambia aunque cambie el título | ✅ |
 | DELETE | `/api/skills/:slug` | autor | Borra → 204. Publicada de otro → 403; borrador de otro → 404 | ✅ |
+| GET | `/api/skills/:slug/download` | — | Descarga `<slug>.md` (`text/markdown`, adjunto) con frontmatter `name/description/tags/author`; incrementa `downloads`. Solo publicadas | ✅ |
 | POST | `/api/skills/:slug/publish` | autor | Publica (idempotente, fija `publishedAt`). Contenido de menos de 20 caracteres → 422 | ✅ |
 | POST | `/api/skills/:slug/unpublish` | autor | Vuelve a borrador | ✅ |
 
