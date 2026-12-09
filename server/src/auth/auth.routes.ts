@@ -32,7 +32,7 @@ export function authRouter(cfg: SessionConfig) {
 
   router.post('/login', loginLimiter, async (req, res) => {
     const { email, password } = loginSchema.parse(req.body)
-    const user = await User.findOne({ email }).select('+passwordHash').lean()
+    const user = await User.findOne({ email: { $eq: email } }).select('+passwordHash').lean()
     const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH)
     if (!user || !ok) throw new HttpError(401, 'Email o contraseña incorrectos')
     await startSession(res, String(user._id), cfg)
