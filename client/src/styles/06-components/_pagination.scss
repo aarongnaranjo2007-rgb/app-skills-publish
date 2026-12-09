@@ -1,0 +1,10 @@
+.c-pagination {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  justify-content: center;
+
+  &__status {
+    color: var(--color-muted);
+  }
+}

@@ -1,0 +1,12 @@
+.c-explore {
+  display: grid;
+  gap: var(--space-lg);
+
+  &__filter,
+  &__count {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+    color: var(--color-muted);
+  }
+}

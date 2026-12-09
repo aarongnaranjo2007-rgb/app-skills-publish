@@ -1,0 +1,32 @@
+.c-skill-card {
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+  padding: var(--space-md);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color var(--transition);
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  &__title {
+    font-size: var(--text-lg);
+  }
+
+  &__link {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  &__description {
+    color: var(--color-muted);
+  }
+
+  &__meta {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+}
