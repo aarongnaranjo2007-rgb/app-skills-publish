@@ -4,7 +4,7 @@ import cookieParser from 'cookie-parser'
 import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
 import { authRouter } from './auth/auth.routes.ts'
-import { csrfProtection } from './http/csrf.ts'
+import { createCsrfProtection, rejectCrossSite } from './http/csrf.ts'
 import { errorHandler, requireJson } from './http/errors.ts'
 import { skillsRouter } from './skills/skills.routes.ts'
 import { usersRouter } from './users/users.routes.ts'
@@ -20,6 +20,8 @@ export interface AppConfig {
   apiRateLimit?: number
   /** Peticiones a la web (estáticos + fallback SPA) por IP cada 15 minutos (por defecto 3000). */
   webRateLimit?: number
+  /** Token CSRF double-submit en las escrituras (por defecto true; solo se desactiva en tests de rutas). */
+  csrf?: boolean
 }
 
 // No lee env ni conecta a la BD: recibe su configuración para poder testearse.
@@ -29,6 +31,7 @@ export function createApp({
   clientDir,
   apiRateLimit = 1000,
   webRateLimit = 3000,
+  csrf = true,
 }: AppConfig) {
   const app = express()
 
@@ -45,9 +48,13 @@ export function createApp({
       message: { error: 'Demasiadas peticiones. Prueba de nuevo en unos minutos.' },
     }),
   )
-  app.use('/api', csrfProtection, requireJson)
+  app.use('/api', rejectCrossSite, requireJson)
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
+
+  const { doubleCsrfProtection, tokenRoute } = createCsrfProtection({ jwtSecret, secureCookies })
+  app.get('/api/csrf-token', tokenRoute)
+  if (csrf) app.use('/api', doubleCsrfProtection)
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' })
