@@ -4,5 +4,10 @@
 @use '03-generic/reset';
 @use '04-elements/base';
 @use '05-objects/container';
-@use '06-components/app';
+@use '06-components/page';
+@use '06-components/header';
+@use '06-components/button';
+@use '06-components/spinner';
+@use '06-components/empty';
+@use '06-components/skip-link';
 @use '07-utilities/visually-hidden';

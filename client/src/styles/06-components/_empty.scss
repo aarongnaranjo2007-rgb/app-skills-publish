@@ -1,0 +1,13 @@
+// Estados vacíos y de error.
+.c-empty {
+  display: grid;
+  gap: var(--space-md);
+  justify-items: center;
+  padding-block: var(--space-xl);
+  text-align: center;
+  color: var(--color-muted);
+
+  &--error {
+    color: var(--color-danger);
+  }
+}
