@@ -1,0 +1,26 @@
+.c-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: 0;
+  list-style: none;
+
+  &__tag {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-sm);
+    border: 0;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    color: var(--color-primary-hover);
+    background: var(--color-surface-2);
+  }
+
+  &__tag--button {
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-on-primary);
+      background: var(--color-primary);
+    }
+  }
+}

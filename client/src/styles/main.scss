@@ -4,6 +4,7 @@
 @use '03-generic/reset';
 @use '04-elements/base';
 @use '05-objects/container';
+@use '05-objects/grid';
 @use '06-components/page';
 @use '06-components/header';
 @use '06-components/button';
@@ -12,4 +13,9 @@
 @use '06-components/skip-link';
 @use '06-components/form';
 @use '06-components/field';
+@use '06-components/explore';
+@use '06-components/search';
+@use '06-components/skill-card';
+@use '06-components/tags';
+@use '06-components/pagination';
 @use '07-utilities/visually-hidden';
