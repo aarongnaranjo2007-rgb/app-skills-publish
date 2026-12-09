@@ -16,7 +16,7 @@ Monorepo con npm workspaces y Node >= 24 (ejecuta TypeScript de forma nativa, si
 | Lint | `oxlint` |
 | Despliegue | Vercel: estáticos de `client/dist` y API serverless en `api/index.ts` → `server/src/app.ts` |
 
-**Entornos:** `local` (server/.env) · **staging** = Vercel *Preview* (cada PR/rama, BD `skills_staging`) · **producción** = Vercel *Production* (`main`, BD `skills_prod`). Las variables se configuran por entorno en Vercel.
+**Entornos:** `local` (server/.env o `docker compose`) · **staging** = Vercel *Preview* (`develop` y cada PR, BD `skills_staging`) · **producción** = Vercel *Production* (`main`, BD `skills_prod`). Las variables se configuran por entorno en Vercel.
 
 **Comandos** (desde la raíz): `npm run lint` · `npm test` · `npm run build` · por workspace: `npm run <script> -w server` / `-w client` · dev: `npm run dev -w server` + `npm run dev -w client` (Vite redirige `/api` a `:3000`).
 
@@ -33,8 +33,9 @@ Monorepo con npm workspaces y Node >= 24 (ejecuta TypeScript de forma nativa, si
 - Valores con las custom properties de `01-settings/_tokens.scss`; nada de colores o espaciados sueltos.
 
 ## Flujo Git (GitFlow simplificado)
-- `main` está protegida: **prohibido el push directo**. Todo entra por Pull Request con la plantilla completa.
-- Ramas: `feature/<id-issue>-nombre-corto` o `fix/<id-issue>-nombre-corto`, creadas desde `main` actualizado.
+- **`main` = producción.** Solo recibe la PR de release desde `develop` (o un `hotfix/*`) al lanzar una versión, etiquetada `vX.Y.Z`. Prohibido el push directo.
+- **`develop` = integración.** Rama base de todo el trabajo; protegida (PR + check `lint-test-build`, sin push directo). Todo entra por Pull Request con la plantilla completa y *squash merge*.
+- Ramas: `feature/<id-issue>-nombre-corto`, `fix/<id-issue>-nombre-corto` o `chore/<id-issue>-nombre-corto`, creadas desde `develop` actualizado.
 - Commits atómicos con **Conventional Commits**: `feat:`, `fix:`, `test:`, `chore:`, `ci:` (más `docs:` y `refactor:`). Un cambio lógico por commit.
 - La PR enlaza su Issue (`Closes #<id>`) y pasa `pr-self-review` antes de abrirse.
 

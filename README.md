@@ -12,6 +12,11 @@ npm run dev -w server                 # API en http://localhost:3000
 npm run dev -w client                 # Web en http://localhost:5173
 ```
 
+## Flujo de trabajo
+- `main`: producción (solo releases etiquetadas `vX.Y.Z`).
+- `develop`: integración; todas las PR van aquí.
+- Ramas `feature/<issue>-…`, `fix/<issue>-…` y `chore/<issue>-…` desde `develop`. Backlog: [docs/backlog.md](docs/backlog.md).
+
 ## Calidad
 ```bash
 npm run lint && npm test && npm run build

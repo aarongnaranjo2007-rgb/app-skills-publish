@@ -16,7 +16,7 @@ Closes #
 1.
 
 ## Checklist
-- [ ] La rama sigue `feature/<id>-nombre` o `fix/<id>-nombre`
+- [ ] La rama sigue `feature|fix|chore/<id>-nombre` y la PR va contra `develop` (o es una release a `main`)
 - [ ] Commits en Conventional Commits
 - [ ] Tests añadidos o actualizados para el cambio
 - [ ] Linter en verde
