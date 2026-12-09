@@ -44,3 +44,23 @@ describe('rate limit general de /api', () => {
     expect(res.body.error).toBeTypeOf('string')
   })
 })
+
+describe('CSRF detrás de un proxy', () => {
+  it('acepta el Origin si coincide con X-Forwarded-Host (proxy de Vite, Vercel, Docker)', async () => {
+    const res = await request(testApp())
+      .post('/api/auth/logout')
+      .set('Host', 'localhost:3000')
+      .set('X-Forwarded-Host', 'localhost:5173')
+      .set('Origin', 'http://localhost:5173')
+      .set('Sec-Fetch-Site', 'same-origin')
+    expect(res.status).toBe(204)
+  })
+
+  it('sigue rechazando un Origin ajeno aunque haya X-Forwarded-Host', async () => {
+    const res = await request(testApp())
+      .post('/api/auth/logout')
+      .set('X-Forwarded-Host', 'localhost:5173')
+      .set('Origin', 'https://evil.example')
+    expect(res.status).toBe(403)
+  })
+})
