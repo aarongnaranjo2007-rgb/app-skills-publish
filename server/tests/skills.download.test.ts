@@ -43,6 +43,16 @@ describe('GET /api/skills/:slug/download', () => {
     expect((await Skill.findOne({ slug }).lean())!.downloads).toBe(3)
   })
 
+  it('descargar no cambia updatedAt (regresión #41)', async () => {
+    const { slug } = await publishSkill(app, author.cookie)
+    const before = (await Skill.findOne({ slug }).lean())!.updatedAt
+    await new Promise((r) => setTimeout(r, 20))
+    await download(slug)
+    const after = await Skill.findOne({ slug }).lean()
+    expect(after!.downloads).toBe(1)
+    expect(after!.updatedAt.getTime()).toBe(before.getTime())
+  })
+
   it('404 con un borrador, incluso para su autor', async () => {
     const { slug } = await createSkill(app, author.cookie)
     expect((await download(slug, author.cookie)).status).toBe(404)

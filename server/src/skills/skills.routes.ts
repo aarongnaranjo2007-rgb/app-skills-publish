@@ -125,7 +125,7 @@ export function skillsRouter(jwtSecret: string) {
     const skill = await Skill.findOneAndUpdate(
       { slug: { $eq: slug }, status: 'published' },
       { $inc: { downloads: 1 } },
-      { new: true },
+      { new: true, timestamps: false }, // contar una descarga no es editar la Skill (#41)
     ).populate<{ author: { username: string } }>('author', 'username')
     if (!skill) throw new HttpError(404, 'Skill no encontrada')
 
