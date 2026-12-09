@@ -33,6 +33,8 @@ Base: `/api`. Todas las respuestas son JSON salvo la descarga (`text/markdown`).
 | GET | `/api/skills/:slug` | opcional | Detalle con `content`. Los borradores solo los ve su autor (resto → 404) | ✅ |
 | PATCH | `/api/skills/:slug` | autor | Actualización parcial (al menos un campo). El slug no cambia aunque cambie el título | ✅ |
 | DELETE | `/api/skills/:slug` | autor | Borra → 204. Publicada de otro → 403; borrador de otro → 404 | ✅ |
+| POST | `/api/skills/:slug/publish` | autor | Publica (idempotente, fija `publishedAt`). Contenido de menos de 20 caracteres → 422 | ✅ |
+| POST | `/api/skills/:slug/unpublish` | autor | Vuelve a borrador | ✅ |
 
 ## Sesión
 - Cookie `session` con un JWT HS256 (7 días): `HttpOnly`, `SameSite=Lax` y `Secure` en producción. No se expone a JavaScript.

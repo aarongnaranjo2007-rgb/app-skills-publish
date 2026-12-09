@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { optionalAuth, requireAuth } from '../auth/middleware.ts'
 import { HttpError } from '../http/errors.ts'
 import { Skill, toSkillDto } from './skill.model.ts'
-import { skillInputSchema, skillUpdateSchema, slugParamSchema } from './skill.schemas.ts'
+import { MIN_PUBLISH_CONTENT, skillInputSchema, skillUpdateSchema, slugParamSchema } from './skill.schemas.ts'
 import { slugify } from './slugify.ts'
 
 /** Devuelve `base`, o `base-2`, `base-3`… si ya existe. */
@@ -73,6 +73,30 @@ export function skillsRouter(jwtSecret: string) {
     const skill = await loadOwnedSkill(req.params, req.user!.id)
     await skill.deleteOne()
     res.status(204).end()
+  })
+
+  router.post('/:slug/publish', requireAuth(jwtSecret), async (req, res) => {
+    const skill = await loadOwnedSkill(req.params, req.user!.id)
+    if ((skill.content ?? '').trim().length < MIN_PUBLISH_CONTENT) {
+      throw new HttpError(422, `No se puede publicar: el contenido necesita al menos ${MIN_PUBLISH_CONTENT} caracteres`)
+    }
+    if (skill.status !== 'published') {
+      skill.status = 'published'
+      skill.publishedAt = new Date()
+      await skill.save()
+    }
+    await skill.populate('author', 'username')
+    res.json(toSkillDto(skill))
+  })
+
+  router.post('/:slug/unpublish', requireAuth(jwtSecret), async (req, res) => {
+    const skill = await loadOwnedSkill(req.params, req.user!.id)
+    if (skill.status !== 'draft') {
+      skill.status = 'draft'
+      await skill.save()
+    }
+    await skill.populate('author', 'username')
+    res.json(toSkillDto(skill))
   })
 
   return router

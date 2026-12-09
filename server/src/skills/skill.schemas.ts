@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
 export const MAX_CONTENT = 50_000
+/** Una Skill vacía se puede guardar como borrador, pero no publicar. */
+export const MIN_PUBLISH_CONTENT = 20
 
 const tagSchema = z
   .string()
