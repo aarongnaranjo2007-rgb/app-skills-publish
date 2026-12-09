@@ -1,0 +1,31 @@
+@use '../02-tools/mixins';
+
+.c-editor {
+  display: grid;
+  gap: var(--space-lg);
+
+  &__form {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  &__split {
+    display: grid;
+    gap: var(--space-md);
+
+    @include mixins.from-md {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__source {
+    align-content: start;
+  }
+
+  &__preview {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    min-width: 0;
+  }
+}
