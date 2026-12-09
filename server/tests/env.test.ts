@@ -12,6 +12,11 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ ...valid, JWT_SECRET: 'corto' })).toThrow()
   })
 
+  it('CLIENT_DIST es opcional y se respeta si viene', () => {
+    expect(loadEnv(valid).CLIENT_DIST).toBeUndefined()
+    expect(loadEnv({ ...valid, CLIENT_DIST: '/app/client/dist' }).CLIENT_DIST).toBe('/app/client/dist')
+  })
+
   it('rechaza si falta MONGODB_URI', () => {
     expect(() => loadEnv({ JWT_SECRET: valid.JWT_SECRET })).toThrow()
   })

@@ -12,6 +12,13 @@ npm run dev -w server                 # API en http://localhost:3000
 npm run dev -w client                 # Web en http://localhost:5173
 ```
 
+## Arranque con Docker
+```bash
+cp server/.env.example server/.env   # rellena JWT_SECRET (MONGODB_URI lo fija compose)
+docker compose up --build            # app + MongoDB en http://localhost:3000
+```
+La imagen se publica en GHCR: `ghcr.io/aarongnaranjo2007-rgb/app-skills-publish:develop` (rama `develop`), `:latest` y `:X.Y.Z` (releases de `main`).
+
 ## Flujo de trabajo
 - `main`: producción (solo releases etiquetadas `vX.Y.Z`).
 - `develop`: integración; todas las PR van aquí.
