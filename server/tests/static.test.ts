@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import request from 'supertest'
 import { afterAll, describe, expect, it } from 'vitest'
-import { createApp } from '../src/app.ts'
+import { testApp } from './helpers/app.ts'
 
 const dir = mkdtempSync(join(tmpdir(), 'client-dist-'))
 mkdirSync(join(dir, 'assets'))
@@ -13,7 +13,7 @@ writeFileSync(join(dir, 'assets', 'app.js'), 'console.log(1)')
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
 describe('createApp({ clientDir })', () => {
-  const app = createApp({ clientDir: dir })
+  const app = testApp({ clientDir: dir })
 
   it('sirve index.html en /', async () => {
     const res = await request(app).get('/')
@@ -47,7 +47,7 @@ describe('createApp({ clientDir })', () => {
 
 describe('createApp() sin clientDir', () => {
   it('no sirve estáticos: / da 404', async () => {
-    const res = await request(createApp()).get('/')
+    const res = await request(testApp()).get('/')
     expect(res.status).toBe(404)
   })
 })
