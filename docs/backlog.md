@@ -1,3 +1,7 @@
+---
+title: Backlog
+---
+
 # Backlog: Skills Hub
 
 Desglose generado con la skill `spec-to-issues`. Los números `#N` son los que tendrán los Issues si se crean en este orden (el repo aún no tiene ninguno).
