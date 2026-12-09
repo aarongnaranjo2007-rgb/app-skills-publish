@@ -4,6 +4,7 @@ import { HttpError } from '../http/errors.ts'
 import { User } from '../users/user.model.ts'
 import { Skill, toSkillDto } from './skill.model.ts'
 import { listQuerySchema, MIN_PUBLISH_CONTENT, skillInputSchema, skillUpdateSchema, slugParamSchema } from './skill.schemas.ts'
+import { toSkillFile } from './skill-file.ts'
 import { slugify } from './slugify.ts'
 
 /** Devuelve `base`, o `base-2`, `base-3`… si ya existe. */
@@ -116,6 +117,29 @@ export function skillsRouter(jwtSecret: string) {
     const skill = await loadOwnedSkill(req.params, req.user!.id)
     await skill.deleteOne()
     res.status(204).end()
+  })
+
+  router.get('/:slug/download', async (req, res) => {
+    const { slug } = slugParamSchema.parse(req.params)
+    // Solo publicadas; el $inc es atómico, así que descargas simultáneas no se pierden.
+    const skill = await Skill.findOneAndUpdate(
+      { slug: { $eq: slug }, status: 'published' },
+      { $inc: { downloads: 1 } },
+      { new: true },
+    ).populate<{ author: { username: string } }>('author', 'username')
+    if (!skill) throw new HttpError(404, 'Skill no encontrada')
+
+    res.setHeader('Content-Type', 'text/markdown; charset=utf-8')
+    res.setHeader('Content-Disposition', `attachment; filename="${skill.slug}.md"`)
+    res.send(
+      toSkillFile({
+        title: skill.title,
+        description: skill.description,
+        tags: skill.tags,
+        author: skill.author.username,
+        content: skill.content ?? '',
+      }),
+    )
   })
 
   router.post('/:slug/publish', requireAuth(jwtSecret), async (req, res) => {
