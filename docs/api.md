@@ -26,6 +26,9 @@ Base: `/api`. Todas las respuestas son JSON salvo la descarga (`text/markdown`).
 |--------|------|------|-------------|--------|
 | GET | `/api/health` | — | Comprobación de vida | ✅ |
 | POST | `/api/auth/register` | — | Registro `{ username, email, password }` → 201 `{ id, username, email }` + cookie `session` | ✅ |
+| POST | `/api/auth/login` | — | `{ email, password }` → 200 con el usuario + cookie. 401 genérico; 429 tras 10 fallos en 15 min por IP | ✅ |
+| POST | `/api/auth/logout` | — | Borra la cookie → 204 | ✅ |
+| GET | `/api/auth/me` | ✔ | Usuario de la sesión → 200; 401 sin sesión válida | ✅ |
 
 ## Sesión
 - Cookie `session` con un JWT HS256 (7 días): `HttpOnly`, `SameSite=Lax` y `Secure` en producción. No se expone a JavaScript.
