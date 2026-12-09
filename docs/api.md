@@ -31,6 +31,8 @@ Base: `/api`. Todas las respuestas son JSON salvo la descarga (`text/markdown`).
 | GET | `/api/auth/me` | ✔ | Usuario de la sesión → 200; 401 sin sesión válida | ✅ |
 | POST | `/api/skills` | ✔ | Crea un borrador `{ title, description, content, tags? }` → 201 con la Skill | ✅ |
 | GET | `/api/skills/:slug` | opcional | Detalle con `content`. Los borradores solo los ve su autor (resto → 404) | ✅ |
+| PATCH | `/api/skills/:slug` | autor | Actualización parcial (al menos un campo). El slug no cambia aunque cambie el título | ✅ |
+| DELETE | `/api/skills/:slug` | autor | Borra → 204. Publicada de otro → 403; borrador de otro → 404 | ✅ |
 
 ## Sesión
 - Cookie `session` con un JWT HS256 (7 días): `HttpOnly`, `SameSite=Lax` y `Secure` en producción. No se expone a JavaScript.
