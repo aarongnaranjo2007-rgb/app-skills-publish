@@ -1,0 +1,34 @@
+# Entorno completo en local: docker compose up --build  →  http://localhost:3000
+# Requiere server/.env (cp server/.env.example server/.env y rellenar JWT_SECRET).
+services:
+  app:
+    build: .
+    image: app-skills-publish:local
+    env_file:
+      - path: server/.env
+        required: true
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MONGODB_URI: mongodb://mongo:27017/skills_dev
+      CLIENT_DIST: /app/client/dist
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
