@@ -18,10 +18,18 @@ export interface AppConfig {
   clientDir?: string
   /** Peticiones a /api permitidas por IP cada 15 minutos (por defecto 1000). */
   apiRateLimit?: number
+  /** Peticiones a la web (estáticos + fallback SPA) por IP cada 15 minutos (por defecto 3000). */
+  webRateLimit?: number
 }
 
 // No lee env ni conecta a la BD: recibe su configuración para poder testearse.
-export function createApp({ jwtSecret, secureCookies, clientDir, apiRateLimit = 1000 }: AppConfig) {
+export function createApp({
+  jwtSecret,
+  secureCookies,
+  clientDir,
+  apiRateLimit = 1000,
+  webRateLimit = 3000,
+}: AppConfig) {
   const app = express()
 
   app.disable('x-powered-by')
@@ -53,6 +61,10 @@ export function createApp({ jwtSecret, secureCookies, clientDir, apiRateLimit = 
   })
 
   if (clientDir) {
+    // Estáticos y fallback leen del disco: también con límite (más generoso: una página pide varios assets).
+    app.use(
+      rateLimit({ windowMs: 15 * 60 * 1000, limit: webRateLimit, standardHeaders: 'draft-8', legacyHeaders: false }),
+    )
     app.use(express.static(clientDir, { index: false, maxAge: '1y', immutable: true }))
     // SPA: cualquier GET que no sea un archivo ni /api devuelve index.html y el router de React decide.
     app.get('/{*splat}', (_req, res) => {
