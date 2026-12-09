@@ -23,3 +23,12 @@ npm run lint && npm test && npm run build
 
 ## Convenciones
 Ver [CLAUDE.md](https://github.com/aarongnaranjo2007-rgb/app-skills-publish/blob/develop/CLAUDE.md): validación Zod de todo input, imports `.ts`, ITCSS + BEM con tokens, sanitizado XSS del Markdown y cero secretos en el repo.
+
+## Publicar una versión (release)
+1. PR de `develop` → `main` titulada `release: vX.Y.Z` (CI en verde).
+2. Tras el merge: `git tag vX.Y.Z origin/main && git push origin vX.Y.Z`.
+3. `release.yml` crea la GitHub Release con notas generadas y `docker.yml` publica `ghcr.io/…:X.Y.Z` y `:latest`.
+
+## Mantenimiento automático
+- **Dependabot** abre PR semanales contra `develop` (npm agrupado por minor/patch, GitHub Actions y la imagen base de Docker).
+- **CodeQL** (`security-extended`) analiza cada PR y cada lunes.
