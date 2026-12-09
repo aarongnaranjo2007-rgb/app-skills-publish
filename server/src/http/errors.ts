@@ -27,6 +27,9 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodError) {
     return res.status(400).json({ error: 'Datos inválidos', details: err.issues })
   }
+  if (err?.code === 'EBADCSRFTOKEN') {
+    return res.status(403).json({ error: 'Token CSRF inválido o caducado', code: 'CSRF_INVALID' })
+  }
   if (err instanceof HttpError) {
     return res.status(err.status).json({ error: err.message })
   }

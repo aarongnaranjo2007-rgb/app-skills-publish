@@ -8,13 +8,13 @@ type Handler = MockResponse | ((init: RequestInit & { url: string }) => MockResp
 
 /**
  * Sustituye fetch por un falso que responde según "MÉTODO /ruta" (sin la query).
- * Lo que no está definido responde 404. Devuelve el mock para inspeccionar las llamadas.
+ * `GET /api/csrf-token` responde un token por defecto. Lo demás no definido responde 404. Devuelve el mock para inspeccionar las llamadas.
  */
 export function mockApi(routes: Record<string, Handler>) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const url = String(input)
     const key = `${init.method ?? 'GET'} ${url.split('?')[0]}`
-    const handler = routes[key]
+    const handler = routes[key] ?? (key === 'GET /api/csrf-token' ? { body: { token: 'test-csrf' } } : undefined)
     const { status = 200, body } = typeof handler === 'function' ? handler({ ...init, url }) : (handler ?? { status: 404, body: { error: 'Not found' } })
     return new Response(status === 204 ? null : JSON.stringify(body ?? {}), {
       status,

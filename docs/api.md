@@ -14,7 +14,7 @@ Base: `/api`. Todas las respuestas son JSON salvo la descarga (`text/markdown`).
 |--------|--------|
 | 400 | Validación fallida (body, params o query) |
 | 401 | Sin sesión o token inválido |
-| 403 | Autenticado pero no eres el autor |
+| 403 | Autenticado pero no eres el autor; petición de otro origen; token CSRF ausente o inválido (`code: "CSRF_INVALID"`) |
 | 404 | No existe (o es un borrador ajeno) |
 | 409 | Duplicado (email, username) |
 | 422 | Transición no permitida (publicar vacía) |
@@ -25,6 +25,7 @@ Base: `/api`. Todas las respuestas son JSON salvo la descarga (`text/markdown`).
 | Método | Ruta | Auth | Descripción | Estado |
 |--------|------|------|-------------|--------|
 | GET | `/api/health` | — | Comprobación de vida | ✅ |
+| GET | `/api/csrf-token` | — | `{ token }` + cookie `csrf` (`__Host-csrf` en producción). El token se envía en `X-CSRF-Token` en cada escritura | ✅ |
 | POST | `/api/auth/register` | — | Registro `{ username, email, password }` → 201 `{ id, username, email }` + cookie `session` | ✅ |
 | POST | `/api/auth/login` | — | `{ email, password }` → 200 con el usuario + cookie. 401 genérico; 429 tras 10 fallos en 15 min por IP | ✅ |
 | POST | `/api/auth/logout` | — | Borra la cookie → 204 | ✅ |
@@ -43,6 +44,7 @@ Base: `/api`. Todas las respuestas son JSON salvo la descarga (`text/markdown`).
 - Cookie `session` con un JWT HS256 (7 días): `HttpOnly`, `SameSite=Lax` y `Secure` en producción. No se expone a JavaScript.
 - Las peticiones `POST`/`PUT`/`PATCH` con cuerpo deben ser `application/json` (si no → 415). Junto con `SameSite`, impide CSRF desde formularios de otras webs.
 - Las escrituras con `Sec-Fetch-Site: cross-site` o con un `Origin` distinto del host se rechazan con 403.
+- **Token CSRF double-submit** (`POST`/`PATCH`/`DELETE`): el cliente pide `GET /api/csrf-token`, que fija una cookie `HttpOnly` firmada con HMAC y devuelve el token, y lo reenvía en la cabecera `X-CSRF-Token`. Sin token, con uno que no corresponde a la cookie o de otra sesión → 403 `{ "code": "CSRF_INVALID" }`. El token va ligado a la cookie `session`, así que tras login, registro o logout hay que pedir otro (el cliente lo hace solo y reintenta una vez si recibe `CSRF_INVALID`).
 - Rate limit general: 1000 peticiones a `/api` por IP cada 15 min (429).
 
 ## Validación
