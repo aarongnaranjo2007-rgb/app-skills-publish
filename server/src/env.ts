@@ -5,6 +5,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   MONGODB_URI: z.string().startsWith('mongodb'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres'),
+  // Ruta al build del cliente: si está, la API sirve también la web (imagen Docker).
+  CLIENT_DIST: z.string().min(1).optional(),
 })
 
 export type Env = z.infer<typeof envSchema>
