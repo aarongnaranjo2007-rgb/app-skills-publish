@@ -1,5 +1,6 @@
 import { resolve } from 'node:path'
 import express from 'express'
+import cookieParser from 'cookie-parser'
 import helmet from 'helmet'
 import { authRouter } from './auth/auth.routes.ts'
 import { errorHandler, requireJson } from './http/errors.ts'
@@ -22,6 +23,7 @@ export function createApp({ jwtSecret, secureCookies, clientDir }: AppConfig) {
   app.use(helmet())
   app.use('/api', requireJson)
   app.use(express.json({ limit: '100kb' }))
+  app.use(cookieParser())
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' })
