@@ -34,6 +34,8 @@ Base: `/api`. Todas las respuestas son JSON salvo la descarga (`text/markdown`).
 ## Sesión
 - Cookie `session` con un JWT HS256 (7 días): `HttpOnly`, `SameSite=Lax` y `Secure` en producción. No se expone a JavaScript.
 - Las peticiones `POST`/`PUT`/`PATCH` con cuerpo deben ser `application/json` (si no → 415). Junto con `SameSite`, impide CSRF desde formularios de otras webs.
+- Las escrituras con `Sec-Fetch-Site: cross-site` o con un `Origin` distinto del host se rechazan con 403.
+- Rate limit general: 1000 peticiones a `/api` por IP cada 15 min (429).
 
 ## Validación
 | Campo | Regla |
