@@ -45,6 +45,15 @@ describe('createApp({ clientDir })', () => {
   })
 })
 
+describe('rate limit de la web', () => {
+  it('429 al superar el límite en estáticos y fallback SPA', async () => {
+    const app = testApp({ clientDir: dir, webRateLimit: 2 })
+    expect((await request(app).get('/')).status).toBe(200)
+    expect((await request(app).get('/assets/app.js')).status).toBe(200)
+    expect((await request(app).get('/skills/x')).status).toBe(429)
+  })
+})
+
 describe('createApp() sin clientDir', () => {
   it('no sirve estáticos: / da 404', async () => {
     const res = await request(testApp()).get('/')
