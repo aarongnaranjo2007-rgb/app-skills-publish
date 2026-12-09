@@ -1,0 +1,21 @@
+.c-spinner {
+  width: 2rem;
+  height: 2rem;
+  margin: var(--space-lg) auto;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: c-spinner-rotate 0.8s linear infinite;
+}
+
+@keyframes c-spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-spinner {
+    animation-duration: 3s;
+  }
+}

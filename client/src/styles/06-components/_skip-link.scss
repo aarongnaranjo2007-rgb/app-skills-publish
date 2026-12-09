@@ -1,0 +1,14 @@
+.c-skip-link {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
